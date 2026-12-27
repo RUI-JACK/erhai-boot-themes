@@ -110,13 +110,14 @@ erhai-boot-themes/
 │   ├── verify_efi.py              # 4 项自动校验（PE32+ / NT36536 / Watchdog / C 帧缓冲单测）
 │   └── deploy_adb.ps1             # 一键通过 Root ADB 写入 macos_esp 并自动留存 UniXNU.prev.efi
 ├── releases/
-│   ├── v0.17.0-segue/             # Segue 已校验成品
-│   ├── v0.17.0-fallout/           # Fallout 已校验成品
-│   ├── v0.17.0-purrr/             # purrr 已校验成品
-│   ├── v0.17.0-neon/              # Neon 已校验成品
-│   ├── v0.17.0-minimal/           # Minimal 已校验成品
-│   ├── v0.17.0-calm/              # Calm 已校验成品
-│   └── app-v1.3.0/                # 安卓平板端「Erhai 引导主题」一键切换 APK（内置全 6 套主题）
+│   ├── v1.0.0-segue/              # Segue（v1.0.0 正式版底座）
+│   ├── v1.0.0-fallout/            # Fallout（v1.0.0 正式版底座）
+│   ├── v1.0.0-purrr/              # purrr（v1.0.0 正式版底座）
+│   ├── v1.0.0-neon/               # Neon（v1.0.0 正式版底座）
+│   ├── v1.0.0-minimal/            # Minimal（v1.0.0 正式版底座）
+│   ├── v1.0.0-calm/               # Calm（v1.0.0 正式版底座）
+│   ├── v0.17.0-*/                 # 旧版 v0.17.0 历史归档
+│   └── app-v2.0.0/                # 安卓平板端「Erhai 引导主题」一键切换 APK（全套 v1.0.0 内置）
 ├── android-app/                   # 安卓原生 APK 源码与无 Gradle 一键构建脚本
 └── .github/workflows/
     └── build-theme.yml            # 云端 GitHub Actions 一键同步上游新版本并编译
@@ -151,10 +152,10 @@ python scripts/build_theme.py --theme segue --upstream-ref v0.18.0
 
 ### 方式 1：直接在平板上用「Erhai 引导主题」APK 一键切换（推荐）
 
-安装 [ErhaiBootThemes-v1.3.0.apk](releases/app-v1.3.0/ErhaiBootThemes-v1.3.0.apk)，在 KernelSU 中仅授权给这一个 App（可保持 `Shell` 开关关闭，并把 `com.ray.erhaiboot` 加入 HMA-OSS 隐藏名单）：
-- 内置 `Segue` / `Fallout` / `purrr` / `Neon` / `Minimal` / `Calm` / 原厂官方 `v0.17.0` 离线秒切（带高清实机预览卡片）；
+安装 [ErhaiBootThemes-v2.0.0.apk](releases/app-v2.0.0/ErhaiBootThemes-v2.0.0.apk)，在 KernelSU 中仅授权给这一个 App（可保持 `Shell` 开关关闭，并把 `com.ray.erhaiboot` 加入 HMA-OSS 隐藏名单）：
+- 离线内置基于 **`v1.0.0` 正式版** 编译的 `Segue` / `Fallout` / `purrr` / `Neon` / `Minimal` / `Calm` + `v1.0.0` 原厂官方原版（带高清实机预览卡片）；
 - 支持导入本地 `.efi`、修改 `unixnu.toml`（默认系统 / 倒计时 / 界面模式）；
-- 支持配置只读 Fine-Grained GitHub Token 在线拉取本仓库后续新 Release 主题；
+- 仓库已公开，App 内点 **GitHub 同步** 留空 Token 即可直接在线拉取后续新 Release 主题；
 - 内置 PE32+ ARM64 + `DarwinLoader` + SHA-256 校验，每次写入自动留存 `UniXNU.prev.efi` 兜底。
 
 ### 方式 2：电脑 ADB 脚本刷入

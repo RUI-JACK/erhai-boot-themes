@@ -1,0 +1,3 @@
+45d7ef83c5b28e3dff504d4d342a4a518d9f986c9dec0448ba3e82b5414d8dbe  UniXNU_neon.efi
+# Upstream: yzddmr6/onepluspad-2pro-macos v1.0.0 (4c19514fc784)
+# Size: 697344 bytes

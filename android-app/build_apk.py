@@ -14,9 +14,9 @@ SDK = Path(r"D:\codex\tools\android-sdk")
 BUILD_TOOLS = SDK / "build-tools/35.0.0"
 ANDROID_JAR = SDK / "platforms/android-35/android.jar"
 KEYSTORE = Path(r"D:\OnePlusPad2Pro_macOS_Install\erhai_boot_themes_release.jks")
-OUT_APK = REPO_ROOT / "releases/app-v1.3.0/ErhaiBootThemes-v1.3.0.apk"
-PC_COPY_APK = Path(r"D:\OnePlusPad2Pro_macOS_Install\ErhaiBootThemes-v1.3.0.apk")
-ORIG_EFI = Path(r"D:\OnePlusPad2Pro_macOS_Install\UniXNU.orig.efi")
+OUT_APK = REPO_ROOT / "releases/app-v2.0.0/ErhaiBootThemes-v2.0.0.apk"
+PC_COPY_APK = Path(r"D:\OnePlusPad2Pro_macOS_Install\ErhaiBootThemes-v2.0.0.apk")
+ORIG_EFI = Path(r"D:\OnePlusPad2Pro_macOS_Install\UniXNU_v1.0.0.orig.efi")
 
 
 def sha256_file(p: Path) -> str:
@@ -47,22 +47,22 @@ def prepare_assets():
     prev_dir.mkdir(parents=True, exist_ok=True)
 
     catalog_spec = [
-        ("segue", "Segue 纯黑无字", "极简纯黑画布 · 高分纯白图标与圆角横杠", "v0.17.0", "builtin",
-         REPO_ROOT / "releases/v0.17.0-segue/UniXNU_segue.efi", REPO_ROOT / "themes/segue/preview.png"),
-        ("fallout", "Fallout 辐射 CRT", "RobCo 绿屏扫描线 · 避难所小子与磷光绿准星", "v0.17.0", "builtin",
-         REPO_ROOT / "releases/v0.17.0-fallout/UniXNU_fallout.efi", REPO_ROOT / "themes/fallout/preview.png"),
-        ("purrr", "purrr 奶油小猫", "手绘纸底色 · 坐姿苹果猫、伸懒腰安卓猫与打盹猫", "v0.17.0", "builtin",
-         REPO_ROOT / "releases/v0.17.0-purrr/UniXNU_purrr.efi", REPO_ROOT / "themes/purrr/preview.png"),
-        ("neon", "Neon 迈阿密落日", "Vice City 合成波 · 棕榈落日图标、条纹太阳与霓虹网格", "v0.17.0", "builtin",
-         REPO_ROOT / "releases/v0.17.0-neon/UniXNU_neon.efi", REPO_ROOT / "themes/neon/preview.png"),
-        ("minimal", "Minimal 柔雾极简", "rEFInd-minimal 原版柔雾渐变壁纸 · 无字炭黑图标与小三角选中态", "v0.17.0", "builtin",
-         REPO_ROOT / "releases/v0.17.0-minimal/UniXNU_minimal.efi", REPO_ROOT / "themes/minimal/preview.png"),
-        ("calm", "Calm 雪山暮色", "rEFInd-calm 虚化雪山暮色壁纸 · 纯白高分图标与横杠 / 小三角选中态", "v0.17.0", "builtin",
-         REPO_ROOT / "releases/v0.17.0-calm/UniXNU_calm.efi", REPO_ROOT / "themes/calm/preview.png"),
+        ("segue", "Segue 纯黑无字", "极简纯黑画布 · 高分纯白图标与圆角横杠", "v1.0.0", "builtin",
+         REPO_ROOT / "releases/v1.0.0-segue/UniXNU_segue.efi", REPO_ROOT / "themes/segue/preview.png"),
+        ("fallout", "Fallout 辐射 CRT", "RobCo 绿屏扫描线 · 避难所小子与磷光绿准星", "v1.0.0", "builtin",
+         REPO_ROOT / "releases/v1.0.0-fallout/UniXNU_fallout.efi", REPO_ROOT / "themes/fallout/preview.png"),
+        ("purrr", "purrr 奶油小猫", "手绘纸底色 · 坐姿苹果猫、伸懒腰安卓猫与打盹猫", "v1.0.0", "builtin",
+         REPO_ROOT / "releases/v1.0.0-purrr/UniXNU_purrr.efi", REPO_ROOT / "themes/purrr/preview.png"),
+        ("neon", "Neon 迈阿密落日", "Vice City 合成波 · 棕榈落日图标、条纹太阳与霓虹网格", "v1.0.0", "builtin",
+         REPO_ROOT / "releases/v1.0.0-neon/UniXNU_neon.efi", REPO_ROOT / "themes/neon/preview.png"),
+        ("minimal", "Minimal 柔雾极简", "rEFInd-minimal 原版柔雾渐变壁纸 · 无字炭黑图标与小三角选中态", "v1.0.0", "builtin",
+         REPO_ROOT / "releases/v1.0.0-minimal/UniXNU_minimal.efi", REPO_ROOT / "themes/minimal/preview.png"),
+        ("calm", "Calm 雪山暮色", "rEFInd-calm 虚化雪山暮色壁纸 · 纯白高分图标与横杠 / 小三角选中态", "v1.0.0", "builtin",
+         REPO_ROOT / "releases/v1.0.0-calm/UniXNU_calm.efi", REPO_ROOT / "themes/calm/preview.png"),
     ]
     if ORIG_EFI.is_file():
         catalog_spec.append(
-            ("stock", "原厂官方原版", "官方 v0.17.0 默认启动菜单（一键还原）", "v0.17.0", "stock", ORIG_EFI, None)
+            ("stock", "原厂官方原版", "官方 v1.0.0 正式版默认启动菜单（一键还原）", "v1.0.0", "stock", ORIG_EFI, None)
         )
 
     entries = []

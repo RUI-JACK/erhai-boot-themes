@@ -402,7 +402,7 @@ public final class MainActivity extends Activity {
                     ViewGroup.LayoutParams.MATCH_PARENT, previewH));
         } else {
             TextView placeholder = new TextView(this);
-            placeholder.setText("v0.17.0\n原厂官方 UniXNU.efi");
+            placeholder.setText(item.version + "\n原厂官方 UniXNU.efi");
             placeholder.setTextColor(COL_SUBTEXT);
             placeholder.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
             placeholder.setTypeface(Typeface.DEFAULT_BOLD);
@@ -676,7 +676,7 @@ public final class MainActivity extends Activity {
         box.setPadding(dp(22), dp(14), dp(22), dp(8));
 
         TextView hint = new TextView(this);
-        hint.setText("私有仓库请填写只读 Fine-Grained Token（GitHub → Settings → Developer settings → Fine-grained tokens → 仅选 erhai-boot-themes → Contents: Read-only）。Token 仅保存在本机应用私有目录。");
+        hint.setText("默认仓库 RUI-JACK/erhai-boot-themes 已公开，Token 留空即可直接同步！仅在访问私有仓库或遇到 GitHub 限流时才需填写只读 Token。");
         hint.setTextColor(COL_SUBTEXT);
         hint.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
         hint.setPadding(0, 0, 0, dp(10));
@@ -688,16 +688,16 @@ public final class MainActivity extends Activity {
         etRepo.setSingleLine(true);
         box.addView(etRepo);
 
-        box.addView(makeFieldLabel("GitHub Token (私有仓库必填)"));
+        box.addView(makeFieldLabel("GitHub Token (公开仓库可留空)"));
         EditText etToken = new EditText(this);
         etToken.setText(savedToken);
         etToken.setSingleLine(true);
-        etToken.setHint("github_pat_...");
+        etToken.setHint("留空直连公开仓库");
         etToken.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
         box.addView(etToken);
 
         new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                .setTitle("GitHub 私有仓库同步")
+                .setTitle("GitHub 仓库同步")
                 .setView(box)
                 .setPositiveButton("检查云端 Releases", (d, w) -> {
                     String repo = etRepo.getText().toString().trim();

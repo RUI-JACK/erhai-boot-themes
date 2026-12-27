@@ -1,0 +1,3 @@
+8399aeecefbb9bed3f53035bf8cc9d81a2e3c04dcaffa23c9059cf6da790226f  UniXNU_minimal.efi
+# Upstream: yzddmr6/onepluspad-2pro-macos v1.0.0 (4c19514fc784)
+# Size: 479744 bytes
