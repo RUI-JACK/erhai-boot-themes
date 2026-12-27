@@ -1,6 +1,8 @@
 # Build workspace & cached upstream repos
 work/
 build/
+android-app/assets/
+*.jks
 *.obj
 *.o
 *.pdb
