@@ -182,10 +182,16 @@ public final class GitHubSync {
         List<ThemeItem> existing = loadCachedCloudThemes(ctx);
         JSONArray arr = new JSONArray();
         boolean replaced = false;
+        String newKey = inferThemeKey(item.version, new File(item.efiPath).getName());
         for (ThemeItem t : existing) {
-            if (t.id.equals(item.id)) {
-                arr.put(toJson(item));
-                replaced = true;
+            String oldKey = inferThemeKey(t.version, new File(t.efiPath).getName());
+            boolean sameTheme = t.id.equals(item.id)
+                    || (!newKey.isEmpty() && newKey.equalsIgnoreCase(oldKey));
+            if (sameTheme) {
+                if (!replaced) {
+                    arr.put(toJson(item));
+                    replaced = true;
+                }
             } else {
                 arr.put(toJson(t));
             }

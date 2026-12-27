@@ -117,7 +117,7 @@ erhai-boot-themes/
 │   ├── v1.0.0-minimal/            # Minimal（v1.0.0 正式版底座）
 │   ├── v1.0.0-calm/               # Calm（v1.0.0 正式版底座）
 │   ├── v0.17.0-*/                 # 旧版 v0.17.0 历史归档
-│   └── app-v2.0.0/                # 安卓平板端「Erhai 引导主题」一键切换 APK（全套 v1.0.0 内置）
+│   └── app-v2.0.1/                # 安卓平板端「Erhai 引导主题」一键切换 APK（全套 v1.0.0 内置，新版自动覆盖旧版）
 ├── android-app/                   # 安卓原生 APK 源码与无 Gradle 一键构建脚本
 └── .github/workflows/
     └── build-theme.yml            # 云端 GitHub Actions 一键同步上游新版本并编译
@@ -152,7 +152,7 @@ python scripts/build_theme.py --theme segue --upstream-ref v0.18.0
 
 ### 方式 1：直接在平板上用「Erhai 引导主题」APK 一键切换（推荐）
 
-安装 [ErhaiBootThemes-v2.0.0.apk](releases/app-v2.0.0/ErhaiBootThemes-v2.0.0.apk)，在 KernelSU 中仅授权给这一个 App（可保持 `Shell` 开关关闭，并把 `com.ray.erhaiboot` 加入 HMA-OSS 隐藏名单）：
+安装 [ErhaiBootThemes-v2.0.1.apk](releases/app-v2.0.1/ErhaiBootThemes-v2.0.1.apk)，在 KernelSU 中仅授权给这一个 App（可保持 `Shell` 开关关闭，并把 `com.ray.erhaiboot` 加入 HMA-OSS 隐藏名单）：
 - 离线内置基于 **`v1.0.0` 正式版** 编译的 `Segue` / `Fallout` / `purrr` / `Neon` / `Minimal` / `Calm` + `v1.0.0` 原厂官方原版（带高清实机预览卡片）；
 - 支持导入本地 `.efi`、修改 `unixnu.toml`（默认系统 / 倒计时 / 界面模式）；
 - 仓库已公开，App 内点 **GitHub 同步** 留空 Token 即可直接在线拉取后续新 Release 主题；

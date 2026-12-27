@@ -245,19 +245,73 @@ public final class MainActivity extends Activity {
             }
         } catch (Exception ignored) {}
 
-        // Append cached cloud themes (skip exact duplicate SHA-256 if already built-in)
+        // Merge cached cloud themes cleanly:
+        // 1) Automatically drop outdated cloud themes whose base version is older than the App's built-in version
+        //    (e.g. old v0.17.0-* caches are hidden once the App upgrades to v1.0.0).
+        // 2) If a cloud theme has a NEWER version for the same theme key (e.g. v1.1.0-calm over v1.0.0-calm),
+        //    overwrite the older built-in card in place.
+        String maxBuiltinVer = "";
+        for (ThemeItem b : list) {
+            if (compareSemver(b.version, maxBuiltinVer) > 0) maxBuiltinVer = b.version;
+        }
         List<ThemeItem> cloud = GitHubSync.loadCachedCloudThemes(this);
         for (ThemeItem c : cloud) {
-            boolean dup = false;
-            for (ThemeItem b : list) {
+            if (!maxBuiltinVer.isEmpty() && compareSemver(c.version, maxBuiltinVer) < 0) {
+                continue;
+            }
+            boolean handled = false;
+            String cKey = extractThemeKey(c);
+            for (int i = 0; i < list.size(); i++) {
+                ThemeItem b = list.get(i);
                 if (!c.sha256.isEmpty() && c.sha256.equalsIgnoreCase(b.sha256)) {
-                    dup = true;
+                    handled = true;
+                    break;
+                }
+                if (!cKey.isEmpty() && cKey.equalsIgnoreCase(extractThemeKey(b))) {
+                    if (compareSemver(c.version, b.version) > 0) {
+                        list.set(i, c);
+                    }
+                    handled = true;
                     break;
                 }
             }
-            if (!dup) list.add(0, c);
+            if (!handled) list.add(0, c);
         }
         return list;
+    }
+
+    private static int[] parseSemver(String v) {
+        if (v == null) return null;
+        java.util.regex.Matcher m = java.util.regex.Pattern
+                .compile("v?(\\d+)\\.(\\d+)(?:\\.(\\d+))?")
+                .matcher(v.trim());
+        if (!m.find()) return null;
+        return new int[]{
+                Integer.parseInt(m.group(1)),
+                Integer.parseInt(m.group(2)),
+                m.group(3) != null ? Integer.parseInt(m.group(3)) : 0
+        };
+    }
+
+    private static int compareSemver(String a, String b) {
+        int[] pa = parseSemver(a);
+        int[] pb = parseSemver(b);
+        if (pa == null && pb == null) return 0;
+        if (pa == null) return -1;
+        if (pb == null) return 1;
+        for (int i = 0; i < 3; i++) {
+            if (pa[i] != pb[i]) return Integer.compare(pa[i], pb[i]);
+        }
+        return 0;
+    }
+
+    private static String extractThemeKey(ThemeItem item) {
+        if (item == null) return "";
+        if (!"cloud".equals(item.sourceType)) return item.id == null ? "" : item.id;
+        String v = item.version == null ? "" : item.version.trim();
+        int dash = v.lastIndexOf('-');
+        if (dash > 0 && dash + 1 < v.length()) return v.substring(dash + 1).toLowerCase();
+        return item.id == null ? "" : item.id;
     }
 
     private ThemeItem findThemeBySha(String sha) {
@@ -392,11 +446,12 @@ public final class MainActivity extends Activity {
             ImageView iv = new ImageView(this);
             iv.setImageBitmap(bmp);
             iv.setScaleType(ImageView.ScaleType.FIT_CENTER);
-            if ("purrr".equals(item.id)) previewBox.setBackgroundColor(0xFFF3ECDF);
-            else if ("fallout".equals(item.id)) previewBox.setBackgroundColor(0xFF030603);
-            else if ("neon".equals(item.id)) previewBox.setBackgroundColor(0xFF130726);
-            else if ("minimal".equals(item.id)) previewBox.setBackgroundColor(0xFFD3DDD5);
-            else if ("calm".equals(item.id)) previewBox.setBackgroundColor(0xFF182528);
+            String bgKey = extractThemeKey(item);
+            if ("purrr".equals(bgKey)) previewBox.setBackgroundColor(0xFFF3ECDF);
+            else if ("fallout".equals(bgKey)) previewBox.setBackgroundColor(0xFF030603);
+            else if ("neon".equals(bgKey)) previewBox.setBackgroundColor(0xFF130726);
+            else if ("minimal".equals(bgKey)) previewBox.setBackgroundColor(0xFFD3DDD5);
+            else if ("calm".equals(bgKey)) previewBox.setBackgroundColor(0xFF182528);
             else previewBox.setBackgroundColor(0xFF000000);
             previewBox.addView(iv, new FrameLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, previewH));
