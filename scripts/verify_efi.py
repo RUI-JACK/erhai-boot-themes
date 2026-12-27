@@ -98,8 +98,13 @@ static void check_rle(int w, int h, const uint8_t *rle, size_t cap) {
     while (i < total) {
         assert(p < end);
         uint8_t b = *p++;
+#ifdef PICKER_RLE_PAL3
+        size_t n = (size_t)(b >> 3) + 1U;
+        if ((b & 7U) > 0) lit += n;
+#else
         size_t n = (size_t)(b >> 2) + 1U;
         if ((b & 3U) > 0) lit += n;
+#endif
         i += n;
     }
     assert(i == total && lit > 0);
@@ -133,6 +138,12 @@ int main(void) {
 #ifdef FALLOUT_HEADER_OFF
     check_rle(FALLOUT_HEADER_W, FALLOUT_HEADER_H, &gPickerIconRle[FALLOUT_HEADER_OFF], sz - FALLOUT_HEADER_OFF);
     check_rle(FALLOUT_MASCOT_W, FALLOUT_MASCOT_H, &gPickerIconRle[FALLOUT_MASCOT_OFF], sz - FALLOUT_MASCOT_OFF);
+#endif
+#ifdef PURRR_NAP_OFF
+    check_rle(PURRR_CUSH_BIG_PX, PURRR_CUSH_BIG_PX, &gPickerIconRle[PURRR_CUSH_BIG_OFF], sz - PURRR_CUSH_BIG_OFF);
+    check_rle(PURRR_CUSH_SM_PX, PURRR_CUSH_SM_PX, &gPickerIconRle[PURRR_CUSH_SM_OFF], sz - PURRR_CUSH_SM_OFF);
+    check_rle(PURRR_BADGE_W, PURRR_BADGE_H, &gPickerIconRle[PURRR_BADGE_OFF], sz - PURRR_BADGE_OFF);
+    check_rle(PURRR_NAP_W, PURRR_NAP_H, &gPickerIconRle[PURRR_NAP_OFF], sz - PURRR_NAP_OFF);
 #endif
     return 0;
 }

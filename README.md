@@ -40,6 +40,20 @@ OnePlus Pad 2 Pro（`erhai` / `OPD2413`）双系统 `UniXNU.efi` 自定义启动
   - 下排：4 枚原版磷光绿功能图标——重启 (`↻`)、关机 (`⏻`)、Fastboot (`>_`)、安装与更新 (`⚙️`)
 - **全功能触控 + 按键 + 零看门狗违规**：单点切换准星、再点启动；音量键无空槽循环 6 项；内嵌原厂 `NT36536` 触控固件与 `DarwinLoader`。
 
+### 3. `purrr`（奶油手绘小猫本子风）
+
+灵感与线稿算法来自 [FaeArtz/purrr-boot](https://github.com/FaeArtz/purrr-boot)（默认 `cream` 奶油手绘纸配色，生成器同时内置 `night` / `oled` / `purrr` 四套配色）。
+
+![purrr-boot Cat Sketchbook Preview](themes/purrr/preview.png)
+
+- **8 色调色板 RLE 全彩还原**：温暖奶油手绘纸底色 `#F3ECDF` + 深炭黑墨线 + 粉色猫腮红 + 米色虚线缝线软垫选框。
+- **萌系专属猫猫布局**：
+  - 左上角：猫头线稿 + `purrr` 徽标
+  - 右下角：在斜纹小毯子上打盹的小猫 + 斜向飘起的 `z z Z`
+  - 上排：坐姿苹果项圈猫（macOS）+ 伸懒腰安卓项圈猫（Android），选中时卧在缝线软垫上
+  - 下排：4 枚猫头轮廓功能图标——重启 (`↻`)、关机 (`⏻`)、Fastboot (`>_`)、安装与更新（芯片）
+- **全功能触控 + 按键 + 零看门狗违规**：单点切换猫猫软垫、再点启动；内嵌原厂 `NT36536` 触控固件与 `DarwinLoader`。
+
 ---
 
 ## 目录结构
@@ -48,14 +62,16 @@ OnePlus Pad 2 Pro（`erhai` / `OPD2413`）双系统 `UniXNU.efi` 自定义启动
 erhai-boot-themes/
 ├── themes/
 │   ├── segue/                     # Segue 纯黑无字极简主题
-│   └── fallout/                   # Fallout RobCo CRT 荧光绿终端主题（含避难所小子）
+│   ├── fallout/                   # Fallout RobCo CRT 荧光绿终端主题（含避难所小子）
+│   └── purrr/                     # purrr 奶油手绘小猫本子风（支持 cream/night/oled/purrr 4 配色）
 ├── scripts/
 │   ├── build_theme.py             # 一键同步上游指定版本并编译 ARM64 UniXNU.efi（支持 Windows/Linux）
 │   ├── verify_efi.py              # 4 项自动校验（PE32+ / NT36536 / Watchdog / C 帧缓冲单测）
 │   └── deploy_adb.ps1             # 一键通过 Root ADB 写入 macos_esp 并自动留存 UniXNU.prev.efi
 ├── releases/
 │   ├── v0.17.0-segue/             # Segue 已校验成品
-│   └── v0.17.0-fallout/           # Fallout 已校验成品
+│   ├── v0.17.0-fallout/           # Fallout 已校验成品
+│   └── v0.17.0-purrr/             # purrr 已校验成品
 └── .github/workflows/
     └── build-theme.yml            # 云端 GitHub Actions 一键同步上游新版本并编译
 ```
@@ -115,3 +131,4 @@ pwsh -NoLogo -NoProfile -File scripts/deploy_adb.ps1 `
 - 上游双系统引导框架与构建系统：[yzddmr6/onepluspad-2pro-macos](https://github.com/yzddmr6/onepluspad-2pro-macos) & [UniXNU/UniXNU](https://github.com/UniXNU/UniXNU)
 - `segue` 主题美学与功能图标：[irisblur17/refind-segue](https://github.com/irisblur17/refind-segue)
 - `fallout` 主题 CRT 背景、避难所小子与磷光绿图标：[AlexFyod/fallout-refind-theme](https://github.com/AlexFyod/fallout-refind-theme)
+- `purrr` 主题手绘小猫线稿与配色方案：[FaeArtz/purrr-boot](https://github.com/FaeArtz/purrr-boot)
