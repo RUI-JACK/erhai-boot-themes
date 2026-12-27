@@ -1,0 +1,55 @@
+# SPDX-License-Identifier: BSD-2-Clause-Patent
+# Example unixnu.toml for Segue theme: default Android, no auto-boot countdown, touch enabled via theme="picker".
+version = 1
+
+[boot]
+default = "android"
+timeout = -1
+fallback_timeout = 300
+connect_all = true
+
+[ui]
+title = "Ray's Pad"
+theme = "picker"
+lang = "zh"
+console = "graphics"
+layout = "auto"
+
+[[entry]]
+id = "macos"
+title = "macOS"
+type = "xnu"
+path = "/EFI/DARWIN/BOOT.BIN"
+
+[[entry]]
+id = "android"
+title = "Android"
+type = "action"
+action = "android"
+
+[[entry]]
+id = "reset"
+title = "Restart"
+type = "action"
+action = "reset"
+
+[[entry]]
+id = "shutdown"
+title = "Power off"
+type = "action"
+action = "shutdown"
+
+[[entry]]
+id = "fastboot"
+title = "Fastboot"
+type = "action"
+action = "fastboot"
+
+[[entry]]
+id = "installer"
+title = "Install and update"
+type = "linux"
+path = "/EFI/erhai-installer/0.17.0-1c8aef42/Image"
+initrd = "/EFI/erhai-installer/0.17.0-1c8aef42/initramfs.img"
+dtb = "/EFI/erhai-installer/0.17.0-1c8aef42/erhai.dtb"
+args_file = "/EFI/erhai-installer/0.17.0-1c8aef42/cmdline"

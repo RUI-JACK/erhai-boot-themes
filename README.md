@@ -26,6 +26,20 @@ OnePlus Pad 2 Pro（`erhai` / `OPD2413`）双系统 `UniXNU.efi` 自定义启动
   - 完整链接 `DarwinLoader`（`BOOT.BIN` 引导）
   - 部署脚本自动将原厂官方 `UniXNU.efi` 备份为 `EFI/UniXNU/UniXNU.prev.efi`（连续异常自动回退）
 
+### 2. `fallout`（辐射 RobCo CRT 荧光绿终端风）
+
+灵感与原始素材来自 [AlexFyod/fallout-refind-theme](https://github.com/AlexFyod/fallout-refind-theme)（基于 shvchk 的 Fallout GRUB 主题）。
+
+![Fallout RobCo CRT Boot Picker Preview](themes/fallout/preview.png)
+
+- **完整复刻 RobCo 荧光绿 CRT 显示器**：圆角黑框 + 荧光绿渐亮边框 + CRT 垂直磷光渐变 + 四角暗角 + 16px 水平扫描线（选框切换时无缝重绘扫描线，零撕裂）。
+- **经典视觉元素**：
+  - 顶部居中：`ROBCO INDUSTRIES UNIFIED OPERATING SYSTEM / COPYRIGHT 2075-2077 ROBCO INDUSTRIES / -Display 1-`
+  - 右下角：眨眼竖大拇指的避难所小子（Vault Boy）
+  - 上排：`384×384` 原版磷光绿 Apple / Android 图标（带细线角标，选中时亮起半透明荧光绿圆角准星选框）
+  - 下排：4 枚原版磷光绿功能图标——重启 (`↻`)、关机 (`⏻`)、Fastboot (`>_`)、安装与更新 (`⚙️`)
+- **全功能触控 + 按键 + 零看门狗违规**：单点切换准星、再点启动；音量键无空槽循环 6 项；内嵌原厂 `NT36536` 触控固件与 `DarwinLoader`。
+
 ---
 
 ## 目录结构
@@ -33,22 +47,15 @@ OnePlus Pad 2 Pro（`erhai` / `OPD2413`）双系统 `UniXNU.efi` 自定义启动
 ```text
 erhai-boot-themes/
 ├── themes/
-│   └── segue/                     # Segue 主题源码、原始图标资产与生成器
-│       ├── UiPicker.c             # 纯黑无字渲染器
-│       ├── PickerLogic.h          # 居中触控热区布局（无隐藏语言空槽）
-│       ├── PickerAssets.h         # 预生成的 RLE 图标与应急字库头文件
-│       ├── gen_assets.py          # 可独立运行的图标 RLE 生成器
-│       ├── assets/                # refind-segue 原始 PNG/SVG 功能图标
-│       ├── unixnu.toml.example    # 配套启动配置模板（默认安卓、不倒计时）
-│       └── preview.png            # 由实际 C 代码与 RLE 数组解码生成的实机仿真图
+│   ├── segue/                     # Segue 纯黑无字极简主题
+│   └── fallout/                   # Fallout RobCo CRT 荧光绿终端主题（含避难所小子）
 ├── scripts/
 │   ├── build_theme.py             # 一键同步上游指定版本并编译 ARM64 UniXNU.efi（支持 Windows/Linux）
 │   ├── verify_efi.py              # 4 项自动校验（PE32+ / NT36536 / Watchdog / C 帧缓冲单测）
 │   └── deploy_adb.ps1             # 一键通过 Root ADB 写入 macos_esp 并自动留存 UniXNU.prev.efi
 ├── releases/
-│   └── v0.17.0-segue/             # 已校验成品（可直接刷入）
-│       ├── UniXNU_segue.efi
-│       └── SHA256SUMS.txt
+│   ├── v0.17.0-segue/             # Segue 已校验成品
+│   └── v0.17.0-fallout/           # Fallout 已校验成品
 └── .github/workflows/
     └── build-theme.yml            # 云端 GitHub Actions 一键同步上游新版本并编译
 ```
@@ -107,3 +114,4 @@ pwsh -NoLogo -NoProfile -File scripts/deploy_adb.ps1 `
 
 - 上游双系统引导框架与构建系统：[yzddmr6/onepluspad-2pro-macos](https://github.com/yzddmr6/onepluspad-2pro-macos) & [UniXNU/UniXNU](https://github.com/UniXNU/UniXNU)
 - `segue` 主题美学与功能图标：[irisblur17/refind-segue](https://github.com/irisblur17/refind-segue)
+- `fallout` 主题 CRT 背景、避难所小子与磷光绿图标：[AlexFyod/fallout-refind-theme](https://github.com/AlexFyod/fallout-refind-theme)

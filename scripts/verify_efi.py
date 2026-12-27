@@ -130,6 +130,10 @@ int main(void) {
     check_rle(SEGUE_PILL_BIG_W, SEGUE_PILL_BIG_H, &gPickerIconRle[SEGUE_PILL_BIG_OFF], sz - SEGUE_PILL_BIG_OFF);
     check_rle(SEGUE_PILL_SM_W, SEGUE_PILL_SM_H, &gPickerIconRle[SEGUE_PILL_SM_OFF], sz - SEGUE_PILL_SM_OFF);
 #endif
+#ifdef FALLOUT_HEADER_OFF
+    check_rle(FALLOUT_HEADER_W, FALLOUT_HEADER_H, &gPickerIconRle[FALLOUT_HEADER_OFF], sz - FALLOUT_HEADER_OFF);
+    check_rle(FALLOUT_MASCOT_W, FALLOUT_MASCOT_H, &gPickerIconRle[FALLOUT_MASCOT_OFF], sz - FALLOUT_MASCOT_OFF);
+#endif
     return 0;
 }
 '''
