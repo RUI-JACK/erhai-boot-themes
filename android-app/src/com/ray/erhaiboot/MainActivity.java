@@ -141,7 +141,12 @@ public final class MainActivity extends Activity {
         actionRow1.addView(makeActionPill("刷新状态", COL_SURFACE2, COL_TEXT, v -> reloadThemesAndInspect()), lpWeight(1, 0, 0, 8, 0));
         actionRow1.addView(makeActionPill("启动设置", COL_SURFACE2, COL_TEXT, v -> showBootSettingsDialog()), lpWeight(1, 0, 0, 8, 0));
         actionRow1.addView(makeActionPill("导入 .efi", COL_SURFACE2, COL_TEXT, v -> launchLocalImport()), lpWeight(1, 0, 0, 8, 0));
-        actionRow1.addView(makeActionPill("GitHub 同步", 0xFF1B3354, COL_ACCENT, v -> showGitHubSyncDialog()), lpWeight(1, 0, 0, 8, 0));
+        Button syncBtn = makeActionPill("一键同步", 0xFF1B3354, COL_ACCENT, v -> startOneClickSync());
+        syncBtn.setOnLongClickListener(v -> {
+            showGitHubRepoSettingsDialog();
+            return true;
+        });
+        actionRow1.addView(syncBtn, lpWeight(1, 0, 0, 8, 0));
         actionRow1.addView(makeActionPill("重启平板", 0xFF3A1D22, COL_DANGER, v -> confirmReboot()), lpWeight(1, 0, 0, 0, 0));
         header.addView(actionRow1);
         rootContent.addView(header);
@@ -252,23 +257,23 @@ public final class MainActivity extends Activity {
         //    overwrite the older built-in card in place.
         String maxBuiltinVer = "";
         for (ThemeItem b : list) {
-            if (compareSemver(b.version, maxBuiltinVer) > 0) maxBuiltinVer = b.version;
+            if (GitHubSync.compareSemver(b.version, maxBuiltinVer) > 0) maxBuiltinVer = b.version;
         }
         List<ThemeItem> cloud = GitHubSync.loadCachedCloudThemes(this);
         for (ThemeItem c : cloud) {
-            if (!maxBuiltinVer.isEmpty() && compareSemver(c.version, maxBuiltinVer) < 0) {
+            if (!maxBuiltinVer.isEmpty() && GitHubSync.compareSemver(c.version, maxBuiltinVer) < 0) {
                 continue;
             }
             boolean handled = false;
-            String cKey = extractThemeKey(c);
+            String cKey = GitHubSync.extractLocalKey(c);
             for (int i = 0; i < list.size(); i++) {
                 ThemeItem b = list.get(i);
                 if (!c.sha256.isEmpty() && c.sha256.equalsIgnoreCase(b.sha256)) {
                     handled = true;
                     break;
                 }
-                if (!cKey.isEmpty() && cKey.equalsIgnoreCase(extractThemeKey(b))) {
-                    if (compareSemver(c.version, b.version) > 0) {
+                if (!cKey.isEmpty() && cKey.equalsIgnoreCase(GitHubSync.extractLocalKey(b))) {
+                    if (GitHubSync.compareSemver(c.version, b.version) >= 0) {
                         list.set(i, c);
                     }
                     handled = true;
@@ -278,40 +283,6 @@ public final class MainActivity extends Activity {
             if (!handled) list.add(0, c);
         }
         return list;
-    }
-
-    private static int[] parseSemver(String v) {
-        if (v == null) return null;
-        java.util.regex.Matcher m = java.util.regex.Pattern
-                .compile("v?(\\d+)\\.(\\d+)(?:\\.(\\d+))?")
-                .matcher(v.trim());
-        if (!m.find()) return null;
-        return new int[]{
-                Integer.parseInt(m.group(1)),
-                Integer.parseInt(m.group(2)),
-                m.group(3) != null ? Integer.parseInt(m.group(3)) : 0
-        };
-    }
-
-    private static int compareSemver(String a, String b) {
-        int[] pa = parseSemver(a);
-        int[] pb = parseSemver(b);
-        if (pa == null && pb == null) return 0;
-        if (pa == null) return -1;
-        if (pb == null) return 1;
-        for (int i = 0; i < 3; i++) {
-            if (pa[i] != pb[i]) return Integer.compare(pa[i], pb[i]);
-        }
-        return 0;
-    }
-
-    private static String extractThemeKey(ThemeItem item) {
-        if (item == null) return "";
-        if (!"cloud".equals(item.sourceType)) return item.id == null ? "" : item.id;
-        String v = item.version == null ? "" : item.version.trim();
-        int dash = v.lastIndexOf('-');
-        if (dash > 0 && dash + 1 < v.length()) return v.substring(dash + 1).toLowerCase();
-        return item.id == null ? "" : item.id;
     }
 
     private ThemeItem findThemeBySha(String sha) {
@@ -446,7 +417,7 @@ public final class MainActivity extends Activity {
             ImageView iv = new ImageView(this);
             iv.setImageBitmap(bmp);
             iv.setScaleType(ImageView.ScaleType.FIT_CENTER);
-            String bgKey = extractThemeKey(item);
+            String bgKey = GitHubSync.extractLocalKey(item);
             if ("purrr".equals(bgKey)) previewBox.setBackgroundColor(0xFFF3ECDF);
             else if ("fallout".equals(bgKey)) previewBox.setBackgroundColor(0xFF030603);
             else if ("neon".equals(bgKey)) previewBox.setBackgroundColor(0xFF130726);
@@ -721,7 +692,97 @@ public final class MainActivity extends Activity {
                 .show();
     }
 
-    private void showGitHubSyncDialog() {
+    private String getInstalledAppVersion() {
+        try {
+            String vn = getPackageManager().getPackageInfo(getPackageName(), 0).versionName;
+            return vn == null ? "0.0.0" : vn;
+        } catch (Exception e) {
+            return "0.0.0";
+        }
+    }
+
+    private void startOneClickSync() {
+        SharedPreferences prefs = getSharedPreferences(PREFS, MODE_PRIVATE);
+        String repo = prefs.getString(KEY_REPO, DEFAULT_REPO);
+        String token = prefs.getString(KEY_TOKEN, "");
+        if (repo == null || repo.trim().isEmpty()) repo = DEFAULT_REPO;
+        final String useRepo = repo.trim();
+        final String useToken = token == null ? "" : token.trim();
+        final List<ThemeItem> snapshot = new ArrayList<>(allThemes);
+        final String appVer = getInstalledAppVersion();
+
+        setBusy(true, "正在一键同步 " + useRepo + " ...");
+        executor.execute(() -> {
+            try {
+                GitHubSync.SyncReport report = GitHubSync.syncAllLatest(
+                        this, useRepo, useToken, snapshot, appVer,
+                        msg -> setBusy(true, msg));
+                List<ThemeItem> refreshed = loadAllThemes();
+                mainHandler.post(() -> {
+                    allThemes.clear();
+                    allThemes.addAll(refreshed);
+                    renderStatusCard();
+                    renderThemeCards();
+                    setBusy(false, null);
+                    showSyncReportDialog(report);
+                });
+            } catch (Exception e) {
+                mainHandler.post(() -> {
+                    setBusy(false, null);
+                    new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+                            .setTitle("一键同步失败")
+                            .setMessage(e.getMessage())
+                            .setPositiveButton("重试", (d, w) -> startOneClickSync())
+                            .setNeutralButton("仓库设置", (d, w) -> showGitHubRepoSettingsDialog())
+                            .setNegativeButton("关闭", null)
+                            .show();
+                });
+            }
+        });
+    }
+
+    private void showSyncReportDialog(GitHubSync.SyncReport report) {
+        StringBuilder sb = new StringBuilder();
+        if (!report.updated.isEmpty()) {
+            sb.append("已自动下载并覆盖更新 ").append(report.updated.size()).append(" 套主题：\n");
+            for (String s : report.updated) sb.append("• ").append(s).append("\n");
+        } else {
+            sb.append("所有主题均已是云端最新版本");
+            if (!report.latestBaseVersion.isEmpty()) {
+                sb.append("（").append(report.latestBaseVersion).append("）");
+            }
+            sb.append("！\n");
+        }
+        if (!report.upToDate.isEmpty() && !report.updated.isEmpty()) {
+            sb.append("\n跳过已是最新：").append(report.upToDate.size()).append(" 套\n");
+        }
+        if (!report.failed.isEmpty()) {
+            sb.append("\n同步失败（").append(report.failed.size()).append("）：\n");
+            for (String s : report.failed) sb.append("• ").append(s).append("\n");
+        }
+        if (report.newerAppTag != null && report.newerAppUrl != null) {
+            sb.append("\n发现新版 App：").append(report.newerAppTag).append("，可点击下方按钮下载覆盖升级。");
+        }
+
+        AlertDialog.Builder b = new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+                .setTitle("一键同步完成")
+                .setMessage(sb.toString().trim())
+                .setNeutralButton("仓库设置", (d, w) -> showGitHubRepoSettingsDialog());
+        if (report.newerAppTag != null && report.newerAppUrl != null) {
+            final String url = report.newerAppUrl;
+            b.setPositiveButton("下载新版 App", (d, w) -> {
+                try {
+                    startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
+                } catch (Exception ignored) {}
+            });
+            b.setNegativeButton("知道了", null);
+        } else {
+            b.setPositiveButton("知道了", null);
+        }
+        b.show();
+    }
+
+    private void showGitHubRepoSettingsDialog() {
         SharedPreferences prefs = getSharedPreferences(PREFS, MODE_PRIVATE);
         String savedRepo = prefs.getString(KEY_REPO, DEFAULT_REPO);
         String savedToken = prefs.getString(KEY_TOKEN, "");
@@ -731,7 +792,7 @@ public final class MainActivity extends Activity {
         box.setPadding(dp(22), dp(14), dp(22), dp(8));
 
         TextView hint = new TextView(this);
-        hint.setText("默认仓库 RUI-JACK/erhai-boot-themes 已公开，Token 留空即可直接同步！仅在访问私有仓库或遇到 GitHub 限流时才需填写只读 Token。");
+        hint.setText("默认仓库 RUI-JACK/erhai-boot-themes 已公开，Token 留空即可一键直连同步！长按顶部「一键同步」按钮也可随时打开此设置。");
         hint.setTextColor(COL_SUBTEXT);
         hint.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
         hint.setPadding(0, 0, 0, dp(10));
@@ -752,76 +813,17 @@ public final class MainActivity extends Activity {
         box.addView(etToken);
 
         new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                .setTitle("GitHub 仓库同步")
+                .setTitle("GitHub 仓库设置")
                 .setView(box)
-                .setPositiveButton("检查云端 Releases", (d, w) -> {
+                .setPositiveButton("保存并立即一键同步", (d, w) -> {
                     String repo = etRepo.getText().toString().trim();
                     String token = etToken.getText().toString().trim();
                     if (repo.isEmpty()) repo = DEFAULT_REPO;
                     prefs.edit().putString(KEY_REPO, repo).putString(KEY_TOKEN, token).apply();
-                    fetchAndShowReleases(repo, token);
+                    startOneClickSync();
                 })
                 .setNegativeButton("取消", null)
                 .show();
-    }
-
-    private void fetchAndShowReleases(String repo, String token) {
-        setBusy(true, "正在连接 GitHub 获取 " + repo + " Releases...");
-        executor.execute(() -> {
-            try {
-                List<GitHubSync.RemoteRelease> rels = GitHubSync.fetchReleases(repo, token);
-                mainHandler.post(() -> {
-                    setBusy(false, null);
-                    if (rels.isEmpty()) {
-                        showInfoDialog("暂无可下载 Release", "仓库 " + repo + " 中未发现包含 .efi 的 Release。");
-                        return;
-                    }
-                    String[] labels = new String[rels.size()];
-                    for (int i = 0; i < rels.size(); i++) {
-                        GitHubSync.RemoteRelease r = rels.get(i);
-                        labels[i] = r.tagName + "  (" + (r.efiSize / 1024) + " KB · " + r.publishedAt + ")\n" + r.efiName;
-                    }
-                    new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                            .setTitle("选择要下载到本地的主题 Release")
-                            .setItems(labels, (d, which) -> downloadRelease(repo, token, rels.get(which)))
-                            .setNegativeButton("关闭", null)
-                            .show();
-                });
-            } catch (Exception e) {
-                mainHandler.post(() -> {
-                    setBusy(false, null);
-                    showInfoDialog("GitHub 同步失败", e.getMessage());
-                });
-            }
-        });
-    }
-
-    private void downloadRelease(String repo, String token, GitHubSync.RemoteRelease rel) {
-        setBusy(true, "正在下载并校验 " + rel.efiName + " ...");
-        executor.execute(() -> {
-            try {
-                ThemeItem item = GitHubSync.downloadAndVerifyRelease(this, repo, token, rel);
-                List<ThemeItem> updated = loadAllThemes();
-                mainHandler.post(() -> {
-                    allThemes.clear();
-                    allThemes.addAll(updated);
-                    renderThemeCards();
-                    setBusy(false, null);
-                    new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                            .setTitle("下载并校验通过")
-                            .setMessage("已缓存「" + item.name + "」到本地主题列表！\nSHA-256: " + shortSha(item.sha256)
-                                    + "\n\n是否现在就切换为该主题？")
-                            .setPositiveButton("立即应用", (d, w) -> doFlashTheme(item))
-                            .setNegativeButton("先留着", null)
-                            .show();
-                });
-            } catch (Exception e) {
-                mainHandler.post(() -> {
-                    setBusy(false, null);
-                    showInfoDialog("下载失败", e.getMessage());
-                });
-            }
-        });
     }
 
     private void confirmReboot() {

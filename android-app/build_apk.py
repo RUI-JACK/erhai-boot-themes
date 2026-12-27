@@ -14,8 +14,8 @@ SDK = Path(r"D:\codex\tools\android-sdk")
 BUILD_TOOLS = SDK / "build-tools/35.0.0"
 ANDROID_JAR = SDK / "platforms/android-35/android.jar"
 KEYSTORE = Path(r"D:\OnePlusPad2Pro_macOS_Install\erhai_boot_themes_release.jks")
-OUT_APK = REPO_ROOT / "releases/app-v2.0.1/ErhaiBootThemes-v2.0.1.apk"
-PC_COPY_APK = Path(r"D:\OnePlusPad2Pro_macOS_Install\ErhaiBootThemes-v2.0.1.apk")
+OUT_APK = REPO_ROOT / "releases/app-v2.1.0/ErhaiBootThemes-v2.1.0.apk"
+PC_COPY_APK = Path(r"D:\OnePlusPad2Pro_macOS_Install\ErhaiBootThemes-v2.1.0.apk")
 ORIG_EFI = Path(r"D:\OnePlusPad2Pro_macOS_Install\UniXNU_v1.0.0.orig.efi")
 
 
