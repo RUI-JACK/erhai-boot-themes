@@ -14,8 +14,8 @@ SDK = Path(r"D:\codex\tools\android-sdk")
 BUILD_TOOLS = SDK / "build-tools/35.0.0"
 ANDROID_JAR = SDK / "platforms/android-35/android.jar"
 KEYSTORE = Path(r"D:\OnePlusPad2Pro_macOS_Install\erhai_boot_themes_release.jks")
-OUT_APK = REPO_ROOT / "releases/app-v1.2.0/ErhaiBootThemes-v1.2.0.apk"
-PC_COPY_APK = Path(r"D:\OnePlusPad2Pro_macOS_Install\ErhaiBootThemes-v1.2.0.apk")
+OUT_APK = REPO_ROOT / "releases/app-v1.3.0/ErhaiBootThemes-v1.3.0.apk"
+PC_COPY_APK = Path(r"D:\OnePlusPad2Pro_macOS_Install\ErhaiBootThemes-v1.3.0.apk")
 ORIG_EFI = Path(r"D:\OnePlusPad2Pro_macOS_Install\UniXNU.orig.efi")
 
 
@@ -57,6 +57,8 @@ def prepare_assets():
          REPO_ROOT / "releases/v0.17.0-neon/UniXNU_neon.efi", REPO_ROOT / "themes/neon/preview.png"),
         ("minimal", "Minimal 柔雾极简", "rEFInd-minimal 原版柔雾渐变壁纸 · 无字炭黑图标与小三角选中态", "v0.17.0", "builtin",
          REPO_ROOT / "releases/v0.17.0-minimal/UniXNU_minimal.efi", REPO_ROOT / "themes/minimal/preview.png"),
+        ("calm", "Calm 雪山暮色", "rEFInd-calm 虚化雪山暮色壁纸 · 纯白高分图标与横杠 / 小三角选中态", "v0.17.0", "builtin",
+         REPO_ROOT / "releases/v0.17.0-calm/UniXNU_calm.efi", REPO_ROOT / "themes/calm/preview.png"),
     ]
     if ORIG_EFI.is_file():
         catalog_spec.append(

@@ -1,0 +1,6 @@
+# Example unixnu.toml for rEFInd-calm alpine-twilight zero-text boot picker
+default = "android"
+timeout = -1
+fallback_timeout = 300
+theme = "picker"
+lang = "zh"

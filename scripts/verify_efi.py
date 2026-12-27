@@ -177,6 +177,11 @@ int main(void) {
     check_rle(MINIMAL_TRI_BIG_W, MINIMAL_TRI_BIG_H, &gPickerIconRle[MINIMAL_TRI_BIG_OFF], sz - MINIMAL_TRI_BIG_OFF);
     assert(sizeof(gMinimalBgGrid) == (size_t)MINIMAL_BG_GRID_W * (size_t)MINIMAL_BG_GRID_H * 3U);
 #endif
+#ifdef CALM_BAR_BIG_OFF
+    check_rle(CALM_BAR_BIG_W, CALM_BAR_BIG_H, &gPickerIconRle[CALM_BAR_BIG_OFF], sz - CALM_BAR_BIG_OFF);
+    check_rle(CALM_TRI_SM_W, CALM_TRI_SM_H, &gPickerIconRle[CALM_TRI_SM_OFF], sz - CALM_TRI_SM_OFF);
+    assert(sizeof(gCalmBgGrid) == (size_t)CALM_BG_GRID_W * (size_t)CALM_BG_GRID_H * 3U);
+#endif
     return 0;
 }
 '''
