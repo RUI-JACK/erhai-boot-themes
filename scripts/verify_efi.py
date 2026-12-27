@@ -97,11 +97,17 @@ static void check_rle(int w, int h, const uint8_t *rle, size_t cap) {
     const uint8_t *p = rle, *end = rle + cap;
     while (i < total) {
         assert(p < end);
+#ifdef PICKER_RLE_RGBA8
+        assert(p + 1 < end);
+        size_t n = (size_t)(*p++) + 1U;
+        uint8_t idx = *p++;
+        if (idx > 0) lit += n;
+#elif defined(PICKER_RLE_PAL3)
         uint8_t b = *p++;
-#ifdef PICKER_RLE_PAL3
         size_t n = (size_t)(b >> 3) + 1U;
         if ((b & 7U) > 0) lit += n;
 #else
+        uint8_t b = *p++;
         size_t n = (size_t)(b >> 2) + 1U;
         if ((b & 3U) > 0) lit += n;
 #endif
@@ -109,6 +115,21 @@ static void check_rle(int w, int h, const uint8_t *rle, size_t cap) {
     }
     assert(i == total && lit > 0);
 }
+
+#ifdef NEON_PALM_R_OFF
+static void check_palm_rle(int w, int h, const uint8_t *rle, size_t cap) {
+    size_t total = (size_t)w * (size_t)h, i = 0, lit = 0;
+    const uint8_t *p = rle, *end = rle + cap;
+    while (i < total) {
+        assert(p < end);
+        uint8_t b = *p++;
+        size_t n = (size_t)(b >> 2) + 1U;
+        if ((b & 3U) > 0) lit += n;
+        i += n;
+    }
+    assert(i == total && lit > 0);
+}
+#endif
 
 int main(void) {
     struct picker_layout lay;
@@ -144,6 +165,13 @@ int main(void) {
     check_rle(PURRR_CUSH_SM_PX, PURRR_CUSH_SM_PX, &gPickerIconRle[PURRR_CUSH_SM_OFF], sz - PURRR_CUSH_SM_OFF);
     check_rle(PURRR_BADGE_W, PURRR_BADGE_H, &gPickerIconRle[PURRR_BADGE_OFF], sz - PURRR_BADGE_OFF);
     check_rle(PURRR_NAP_W, PURRR_NAP_H, &gPickerIconRle[PURRR_NAP_OFF], sz - PURRR_NAP_OFF);
+#endif
+#ifdef NEON_BADGE_OFF
+    check_rle(NEON_SEL_BIG_PX, NEON_SEL_BIG_PX, &gPickerIconRle[NEON_SEL_BIG_OFF], sz - NEON_SEL_BIG_OFF);
+    check_rle(NEON_SEL_SM_PX, NEON_SEL_SM_PX, &gPickerIconRle[NEON_SEL_SM_OFF], sz - NEON_SEL_SM_OFF);
+    check_rle(NEON_BADGE_W, NEON_BADGE_H, &gPickerIconRle[NEON_BADGE_OFF], sz - NEON_BADGE_OFF);
+    check_palm_rle(NEON_PALM_W, NEON_PALM_H, &gNeonPalmRle[0], sizeof(gNeonPalmRle));
+    check_palm_rle(NEON_PALM_W, NEON_PALM_H, &gNeonPalmRle[NEON_PALM_R_OFF], sizeof(gNeonPalmRle) - NEON_PALM_R_OFF);
 #endif
     return 0;
 }

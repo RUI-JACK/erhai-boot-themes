@@ -14,8 +14,8 @@ SDK = Path(r"D:\codex\tools\android-sdk")
 BUILD_TOOLS = SDK / "build-tools/35.0.0"
 ANDROID_JAR = SDK / "platforms/android-35/android.jar"
 KEYSTORE = Path(r"D:\OnePlusPad2Pro_macOS_Install\erhai_boot_themes_release.jks")
-OUT_APK = REPO_ROOT / "releases/app-v1.0.0/ErhaiBootThemes-v1.0.0.apk"
-PC_COPY_APK = Path(r"D:\OnePlusPad2Pro_macOS_Install\ErhaiBootThemes-v1.0.0.apk")
+OUT_APK = REPO_ROOT / "releases/app-v1.1.0/ErhaiBootThemes-v1.1.0.apk"
+PC_COPY_APK = Path(r"D:\OnePlusPad2Pro_macOS_Install\ErhaiBootThemes-v1.1.0.apk")
 ORIG_EFI = Path(r"D:\OnePlusPad2Pro_macOS_Install\UniXNU.orig.efi")
 
 
@@ -53,6 +53,8 @@ def prepare_assets():
          REPO_ROOT / "releases/v0.17.0-fallout/UniXNU_fallout.efi", REPO_ROOT / "themes/fallout/preview.png"),
         ("purrr", "purrr 奶油小猫", "手绘纸底色 · 坐姿苹果猫、伸懒腰安卓猫与打盹猫", "v0.17.0", "builtin",
          REPO_ROOT / "releases/v0.17.0-purrr/UniXNU_purrr.efi", REPO_ROOT / "themes/purrr/preview.png"),
+        ("neon", "Neon 迈阿密落日", "Vice City 合成波 · 棕榈落日图标、条纹太阳与霓虹网格", "v0.17.0", "builtin",
+         REPO_ROOT / "releases/v0.17.0-neon/UniXNU_neon.efi", REPO_ROOT / "themes/neon/preview.png"),
     ]
     if ORIG_EFI.is_file():
         catalog_spec.append(
