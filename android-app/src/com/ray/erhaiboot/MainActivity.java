@@ -53,6 +53,7 @@ import java.util.concurrent.Executors;
 
 public final class MainActivity extends Activity {
     private static final int REQ_IMPORT_EFI = 1001;
+    private static final int REQ_PICK_WALLPAPER = 1002;
     private static final String PREFS = "erhai_boot_prefs";
     private static final String KEY_REPO = "gh_repo";
     private static final String KEY_TOKEN = "gh_token";
@@ -347,11 +348,16 @@ public final class MainActivity extends Activity {
                 : (currentEsp.prevSha256.isEmpty() ? "未检测到" : shortSha(currentEsp.prevSha256));
         String timeoutLabel = currentEsp.timeoutSec < 0 ? "不倒计时" : (currentEsp.timeoutSec + " 秒");
 
+        String bgLine = currentEsp.hasNeonWallpaper
+                ? ("\nNeon 自定义壁纸：已设置 (" + String.format("%.1f MB", currentEsp.neonWallpaperSize / (1024.0 * 1024.0)) + ")")
+                : "";
+
         TextView meta = new TextView(this);
         meta.setText(
                 "当前 SHA-256：" + shortSha(currentEsp.activeSha256) + " · 大小 " + (currentEsp.activeSize / 1024) + " KB\n"
                 + "自动兜底备份 (UniXNU.prev.efi)：" + prevLabel + "\n"
                 + "启动配置：默认 " + currentEsp.defaultOs + " · " + timeoutLabel + " · 界面模式 " + currentEsp.uiTheme
+                + bgLine
         );
         meta.setTextColor(COL_SUBTEXT);
         meta.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
@@ -485,19 +491,40 @@ public final class MainActivity extends Activity {
         sub.setPadding(dp(2), 0, dp(2), dp(12));
         card.addView(sub);
 
-        // Apply button
+        // Apply button (plus dedicated "换壁纸" button on Neon theme card)
         Button btn = makeActionPill(
-                isActive ? "已激活（点击重新校验写入）" : ("stock".equals(item.sourceType) ? "还原原厂官方版" : "应用此主题"),
+                isActive ? "已激活（点击重刷）" : ("stock".equals(item.sourceType) ? "还原原厂官方版" : "应用此主题"),
                 isActive ? COL_SURFACE2 : COL_ACCENT,
                 isActive ? COL_GREEN : 0xFF07111F,
                 v -> confirmAndFlashTheme(item));
-        card.addView(btn, new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, dp(44)));
+        if ("neon".equals(GitHubSync.extractLocalKey(item))) {
+            LinearLayout btnRow = new LinearLayout(this);
+            btnRow.setOrientation(LinearLayout.HORIZONTAL);
+            btnRow.addView(btn, new LinearLayout.LayoutParams(0, dp(44), 1.65f));
+            Button bgBtn = makeActionPill("换壁纸", 0xFF2D1B4E, 0xFFE8B4FF, v -> showWallpaperDialog());
+            LinearLayout.LayoutParams bgLp = new LinearLayout.LayoutParams(0, dp(44), 1.0f);
+            bgLp.leftMargin = dp(8);
+            btnRow.addView(bgBtn, bgLp);
+            card.addView(btnRow, new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, dp(44)));
+        } else {
+            card.addView(btn, new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, dp(44)));
+        }
 
         return card;
     }
 
     private Bitmap loadPreviewBitmap(ThemeItem item) {
+        // Show user's custom 3K wallpaper thumbnail directly on Neon card when configured on ESP
+        if ("neon".equals(GitHubSync.extractLocalKey(item))
+                && currentEsp != null && currentEsp.hasNeonWallpaper) {
+            File customThumb = new File(getFilesDir(), "neon_custom_preview.png");
+            if (customThumb.isFile()) {
+                Bitmap customBmp = BitmapFactory.decodeFile(customThumb.getAbsolutePath());
+                if (customBmp != null) return customBmp;
+            }
+        }
         if (item.previewPath == null || item.previewPath.isEmpty()) return null;
         try {
             BitmapFactory.Options opts = new BitmapFactory.Options();
@@ -579,11 +606,91 @@ public final class MainActivity extends Activity {
         startActivityForResult(intent, REQ_IMPORT_EFI);
     }
 
+    private void showWallpaperDialog() {
+        boolean hasBg = currentEsp != null && currentEsp.hasNeonWallpaper;
+        String[] opts = hasBg
+                ? new String[]{"从相册选图更换壁纸（自动适配 3K）", "恢复默认迈阿密合成波落日"}
+                : new String[]{"从相册选图设置 Neon 高清壁纸（支持 GTA 6 封面 / 任意图）"};
+        new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+                .setTitle("Neon 自定义壁纸")
+                .setItems(opts, (d, which) -> {
+                    if (which == 0) {
+                        Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+                        intent.addCategory(Intent.CATEGORY_OPENABLE);
+                        intent.setType("image/*");
+                        startActivityForResult(intent, REQ_PICK_WALLPAPER);
+                    } else {
+                        setBusy(true, "正在恢复默认合成波落日...");
+                        executor.execute(() -> {
+                            EspManager.OpResult res = EspManager.clearNeonWallpaper(this);
+                            EspManager.EspStatus st = EspManager.inspectEsp();
+                            mainHandler.post(() -> {
+                                currentEsp = st;
+                                renderStatusCard();
+                                renderThemeCards();
+                                setBusy(false, null);
+                                Toast.makeText(this, res.message, Toast.LENGTH_LONG).show();
+                            });
+                        });
+                    }
+                })
+                .setNegativeButton("取消", null)
+                .show();
+    }
+
+    private void handlePickedWallpaper(Uri uri) {
+        setBusy(true, "正在裁剪并写入 3K 高清壁纸到 macos_esp...");
+        executor.execute(() -> {
+            Bitmap bmp = null;
+            try {
+                // First pass: inspect bounds to avoid OOM on huge 50MP photos
+                BitmapFactory.Options bounds = new BitmapFactory.Options();
+                bounds.inJustDecodeBounds = true;
+                try (InputStream is = getContentResolver().openInputStream(uri)) {
+                    if (is == null) throw new IllegalStateException("无法打开所选图片");
+                    BitmapFactory.decodeStream(is, null, bounds);
+                }
+                int sample = 1;
+                while ((bounds.outWidth / sample) > 3840 && (bounds.outHeight / sample) > 2800) {
+                    sample *= 2;
+                }
+                BitmapFactory.Options opts = new BitmapFactory.Options();
+                opts.inSampleSize = sample;
+                opts.inPreferredConfig = Bitmap.Config.ARGB_8888;
+                try (InputStream is2 = getContentResolver().openInputStream(uri)) {
+                    if (is2 == null) throw new IllegalStateException("无法读取所选图片");
+                    bmp = BitmapFactory.decodeStream(is2, null, opts);
+                }
+                if (bmp == null) throw new IllegalStateException("无法解码该图片格式");
+
+                EspManager.OpResult res = EspManager.writeNeonWallpaper(this, bmp);
+                EspManager.EspStatus st = EspManager.inspectEsp();
+                mainHandler.post(() -> {
+                    currentEsp = st;
+                    renderStatusCard();
+                    renderThemeCards();
+                    setBusy(false, null);
+                    showInfoDialog(res.ok ? "壁纸已设置" : "壁纸设置失败", res.message);
+                });
+            } catch (Exception e) {
+                mainHandler.post(() -> {
+                    setBusy(false, null);
+                    showInfoDialog("读取壁纸失败", e.getMessage());
+                });
+            } finally {
+                if (bmp != null) bmp.recycle();
+            }
+        });
+    }
+
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
-        if (requestCode == REQ_IMPORT_EFI && resultCode == RESULT_OK && data != null && data.getData() != null) {
+        if (resultCode != RESULT_OK || data == null || data.getData() == null) return;
+        if (requestCode == REQ_IMPORT_EFI) {
             handleImportedUri(data.getData());
+        } else if (requestCode == REQ_PICK_WALLPAPER) {
+            handlePickedWallpaper(data.getData());
         }
     }
 
