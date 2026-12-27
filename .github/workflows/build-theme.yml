@@ -1,0 +1,39 @@
+name: Build Custom UniXNU Theme
+
+on:
+  workflow_dispatch:
+    inputs:
+      theme:
+        description: "Theme directory name under themes/"
+        required: true
+        default: "segue"
+      upstream_ref:
+        description: "Tag, branch, or commit of yzddmr6/onepluspad-2pro-macos (e.g. v0.17.0, v0.18.0, main)"
+        required: true
+        default: "v0.17.0"
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout erhai-boot-themes
+        uses: actions/checkout@v4
+
+      - name: Install LLVM Clang, LLD, GCC, and Pillow
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            clang lld llvm gcc g++ make patch uuid-dev python3-pil
+
+      - name: Build and verify custom UniXNU.efi
+        run: |
+          python3 scripts/build_theme.py \
+            --theme "${{ github.event.inputs.theme }}" \
+            --upstream-ref "${{ github.event.inputs.upstream_ref }}" \
+            --jobs "$(nproc)"
+
+      - name: Upload verified UniXNU.efi artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: UniXNU-${{ github.event.inputs.upstream_ref }}-${{ github.event.inputs.theme }}
+          path: releases/*-${{ github.event.inputs.theme }}/*

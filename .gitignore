@@ -1,0 +1,11 @@
+# Build workspace & cached upstream repos
+work/
+build/
+*.obj
+*.o
+*.pdb
+*.tmp
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db

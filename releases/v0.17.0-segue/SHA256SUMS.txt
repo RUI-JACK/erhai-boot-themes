@@ -1,0 +1,4 @@
+18314c9a576d7dd1af22599487af026cbb360fd75630319ea89fb4a7beaa4d88  UniXNU_segue.efi
+# Upstream: yzddmr6/onepluspad-2pro-macos v0.17.0 (8ba1bacd308c)
+# Size: 475648 bytes
+# Verified: PE32+ ARM64 EFI_APPLICATION, DarwinLoader, NT36536 touch fw, Gunyah 32s watchdog (0 violations), C RLE & hit-test
