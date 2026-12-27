@@ -386,12 +386,15 @@ public final class MainActivity extends Activity {
             }
         });
 
-        int previewH = dp(200);
+        int previewH = dp(260);
         Bitmap bmp = loadPreviewBitmap(item);
         if (bmp != null) {
             ImageView iv = new ImageView(this);
             iv.setImageBitmap(bmp);
-            iv.setScaleType(ImageView.ScaleType.CENTER_CROP);
+            iv.setScaleType(ImageView.ScaleType.FIT_CENTER);
+            if ("purrr".equals(item.id)) previewBox.setBackgroundColor(0xFFF3ECDF);
+            else if ("fallout".equals(item.id)) previewBox.setBackgroundColor(0xFF030603);
+            else previewBox.setBackgroundColor(0xFF000000);
             previewBox.addView(iv, new FrameLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, previewH));
         } else {
