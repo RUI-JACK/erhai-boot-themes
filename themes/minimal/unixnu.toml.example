@@ -1,0 +1,6 @@
+# Example unixnu.toml for rEFInd-minimal frosted-mist zero-text boot picker
+default = "android"
+timeout = -1
+fallback_timeout = 300
+theme = "picker"
+lang = "zh"

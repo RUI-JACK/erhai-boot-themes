@@ -395,6 +395,7 @@ public final class MainActivity extends Activity {
             if ("purrr".equals(item.id)) previewBox.setBackgroundColor(0xFFF3ECDF);
             else if ("fallout".equals(item.id)) previewBox.setBackgroundColor(0xFF030603);
             else if ("neon".equals(item.id)) previewBox.setBackgroundColor(0xFF130726);
+            else if ("minimal".equals(item.id)) previewBox.setBackgroundColor(0xFFD3DDD5);
             else previewBox.setBackgroundColor(0xFF000000);
             previewBox.addView(iv, new FrameLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, previewH));

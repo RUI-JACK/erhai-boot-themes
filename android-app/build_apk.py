@@ -14,8 +14,8 @@ SDK = Path(r"D:\codex\tools\android-sdk")
 BUILD_TOOLS = SDK / "build-tools/35.0.0"
 ANDROID_JAR = SDK / "platforms/android-35/android.jar"
 KEYSTORE = Path(r"D:\OnePlusPad2Pro_macOS_Install\erhai_boot_themes_release.jks")
-OUT_APK = REPO_ROOT / "releases/app-v1.1.0/ErhaiBootThemes-v1.1.0.apk"
-PC_COPY_APK = Path(r"D:\OnePlusPad2Pro_macOS_Install\ErhaiBootThemes-v1.1.0.apk")
+OUT_APK = REPO_ROOT / "releases/app-v1.2.0/ErhaiBootThemes-v1.2.0.apk"
+PC_COPY_APK = Path(r"D:\OnePlusPad2Pro_macOS_Install\ErhaiBootThemes-v1.2.0.apk")
 ORIG_EFI = Path(r"D:\OnePlusPad2Pro_macOS_Install\UniXNU.orig.efi")
 
 
@@ -55,6 +55,8 @@ def prepare_assets():
          REPO_ROOT / "releases/v0.17.0-purrr/UniXNU_purrr.efi", REPO_ROOT / "themes/purrr/preview.png"),
         ("neon", "Neon 迈阿密落日", "Vice City 合成波 · 棕榈落日图标、条纹太阳与霓虹网格", "v0.17.0", "builtin",
          REPO_ROOT / "releases/v0.17.0-neon/UniXNU_neon.efi", REPO_ROOT / "themes/neon/preview.png"),
+        ("minimal", "Minimal 柔雾极简", "rEFInd-minimal 原版柔雾渐变壁纸 · 无字炭黑图标与小三角选中态", "v0.17.0", "builtin",
+         REPO_ROOT / "releases/v0.17.0-minimal/UniXNU_minimal.efi", REPO_ROOT / "themes/minimal/preview.png"),
     ]
     if ORIG_EFI.is_file():
         catalog_spec.append(

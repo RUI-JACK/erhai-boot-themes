@@ -67,6 +67,19 @@ OnePlus Pad 2 Pro（`erhai` / `OPD2413`）双系统 `UniXNU.efi` 自定义启动
   - 下排：4 枚粉橙霓虹灯管轮廓功能图标（重启 / 关机 / Fastboot / 安装与更新）
 - **全功能触控 + 按键 + 零看门狗违规**：单点移动霓虹选框、再点启动；内嵌原厂 `NT36536` 触控固件与 `DarwinLoader`。
 
+### 5. `minimal`（柔雾渐变极简无字风）
+
+灵感与原版壁纸素材来自 [evanpurkhiser/rEFInd-minimal](https://github.com/evanpurkhiser/rEFInd-minimal)（Minimalist Wallpaper by LeonardoAlanB）。
+
+![rEFInd-minimal Frosted Mist Boot Picker Preview](themes/minimal/preview.png)
+
+- **原版柔雾渐变壁纸 + 零色带渲染**：将原版 `background.png` 采样为 `48×34` 控制网格（仅 4.9 KB），在 UEFI 纯 C 中以定点双线性插值 + `4×4` Bayer 有序抖动还原 3K 无色带雾面渐变；整份 EFI 仅 ~480 KB。
+- **纯无字极简美学**：
+  - 正常界面零文字，纯净留白
+  - 上排：高分抗锯齿深炭黑 `#1A1A1A` Apple / Android 扁平剪影（基线对齐），选中态为标志性底部小三角 `▲`
+  - 下排：4 枚纤细炭黑极简功能图标——重启 (`↻`)、关机 (`⏻`)、Fastboot (`⚡`)、安装与更新 (`⚙`)，选中态为原版半透明毛玻璃白圆盘
+- **全功能触控 + 按键 + 零看门狗违规**：单点切换、再点启动；音量键无空槽循环 6 项；内嵌原厂 `NT36536` 触控固件与 `DarwinLoader`。
+
 ---
 
 ## 目录结构
@@ -77,7 +90,8 @@ erhai-boot-themes/
 │   ├── segue/                     # Segue 纯黑无字极简主题
 │   ├── fallout/                   # Fallout RobCo CRT 荧光绿终端主题（含避难所小子）
 │   ├── purrr/                     # purrr 奶油手绘小猫本子风（支持 cream/night/oled/purrr 4 配色）
-│   └── neon/                      # Neon 迈阿密落日合成波霓虹风（全彩 256-RGBA 辉光）
+│   ├── neon/                      # Neon 迈阿密落日合成波霓虹风（全彩 256-RGBA 辉光）
+│   └── minimal/                   # rEFInd-minimal 柔雾渐变极简无字风（48×34 双线性抖动壁纸）
 ├── scripts/
 │   ├── build_theme.py             # 一键同步上游指定版本并编译 ARM64 UniXNU.efi（支持 Windows/Linux）
 │   ├── verify_efi.py              # 4 项自动校验（PE32+ / NT36536 / Watchdog / C 帧缓冲单测）
@@ -87,7 +101,8 @@ erhai-boot-themes/
 │   ├── v0.17.0-fallout/           # Fallout 已校验成品
 │   ├── v0.17.0-purrr/             # purrr 已校验成品
 │   ├── v0.17.0-neon/              # Neon 已校验成品
-│   └── app-v1.1.0/                # 安卓平板端「Erhai 引导主题」一键切换 APK（内置全 4 套主题）
+│   ├── v0.17.0-minimal/           # Minimal 已校验成品
+│   └── app-v1.2.0/                # 安卓平板端「Erhai 引导主题」一键切换 APK（内置全 5 套主题）
 ├── android-app/                   # 安卓原生 APK 源码与无 Gradle 一键构建脚本
 └── .github/workflows/
     └── build-theme.yml            # 云端 GitHub Actions 一键同步上游新版本并编译
@@ -122,8 +137,8 @@ python scripts/build_theme.py --theme segue --upstream-ref v0.18.0
 
 ### 方式 1：直接在平板上用「Erhai 引导主题」APK 一键切换（推荐）
 
-安装 [ErhaiBootThemes-v1.0.0.apk](releases/app-v1.0.0/ErhaiBootThemes-v1.0.0.apk)，在 KernelSU 中仅授权给这一个 App（可保持 `Shell` 开关关闭，并把 `com.ray.erhaiboot` 加入 HMA-OSS 隐藏名单）：
-- 内置 `Segue` / `Fallout` / `purrr` / 原厂官方 `v0.17.0` 离线秒切（带高清实机预览卡片）；
+安装 [ErhaiBootThemes-v1.2.0.apk](releases/app-v1.2.0/ErhaiBootThemes-v1.2.0.apk)，在 KernelSU 中仅授权给这一个 App（可保持 `Shell` 开关关闭，并把 `com.ray.erhaiboot` 加入 HMA-OSS 隐藏名单）：
+- 内置 `Segue` / `Fallout` / `purrr` / `Neon` / `Minimal` / 原厂官方 `v0.17.0` 离线秒切（带高清实机预览卡片）；
 - 支持导入本地 `.efi`、修改 `unixnu.toml`（默认系统 / 倒计时 / 界面模式）；
 - 支持配置只读 Fine-Grained GitHub Token 在线拉取本仓库后续新 Release 主题；
 - 内置 PE32+ ARM64 + `DarwinLoader` + SHA-256 校验，每次写入自动留存 `UniXNU.prev.efi` 兜底。
@@ -160,3 +175,4 @@ pwsh -NoLogo -NoProfile -File scripts/deploy_adb.ps1 `
 - `fallout` 主题 CRT 背景、避难所小子与磷光绿图标：[AlexFyod/fallout-refind-theme](https://github.com/AlexFyod/fallout-refind-theme)
 - `purrr` 主题手绘小猫线稿与配色方案：[FaeArtz/purrr-boot](https://github.com/FaeArtz/purrr-boot)
 - `neon` 主题夕阳棕榈图标风格化与霓虹配色：[FaeArtz/neon-theme](https://github.com/FaeArtz/neon-theme) & [RONBM](https://github.com/gutlessCGH/RONBM)
+- `minimal` 主题极简美学与柔雾壁纸：[evanpurkhiser/rEFInd-minimal](https://github.com/evanpurkhiser/rEFInd-minimal)（Minimalist Wallpaper by LeonardoAlanB）

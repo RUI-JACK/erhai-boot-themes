@@ -173,6 +173,10 @@ int main(void) {
     check_palm_rle(NEON_PALM_W, NEON_PALM_H, &gNeonPalmRle[0], sizeof(gNeonPalmRle));
     check_palm_rle(NEON_PALM_W, NEON_PALM_H, &gNeonPalmRle[NEON_PALM_R_OFF], sizeof(gNeonPalmRle) - NEON_PALM_R_OFF);
 #endif
+#ifdef MINIMAL_TRI_BIG_OFF
+    check_rle(MINIMAL_TRI_BIG_W, MINIMAL_TRI_BIG_H, &gPickerIconRle[MINIMAL_TRI_BIG_OFF], sz - MINIMAL_TRI_BIG_OFF);
+    assert(sizeof(gMinimalBgGrid) == (size_t)MINIMAL_BG_GRID_W * (size_t)MINIMAL_BG_GRID_H * 3U);
+#endif
     return 0;
 }
 '''
