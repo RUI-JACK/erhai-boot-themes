@@ -110,14 +110,15 @@ erhai-boot-themes/
 │   ├── verify_efi.py              # 4 项自动校验（PE32+ / NT36536 / Watchdog / C 帧缓冲单测）
 │   └── deploy_adb.ps1             # 一键通过 Root ADB 写入 macos_esp 并自动留存 UniXNU.prev.efi
 ├── releases/
-│   ├── v1.0.0-segue/              # Segue（v1.0.0 正式版底座）
-│   ├── v1.0.0-fallout/            # Fallout（v1.0.0 正式版底座）
-│   ├── v1.0.0-purrr/              # purrr（v1.0.0 正式版底座）
-│   ├── v1.0.0-neon/               # Neon（v1.0.0 正式版底座）
-│   ├── v1.0.0-minimal/            # Minimal（v1.0.0 正式版底座）
-│   ├── v1.0.0-calm/               # Calm（v1.0.0 正式版底座）
+│   ├── v1.1.0-segue/              # Segue（v1.1.0 正式版底座）
+│   ├── v1.1.0-fallout/            # Fallout（v1.1.0 正式版底座）
+│   ├── v1.1.0-purrr/              # purrr（v1.1.0 正式版底座）
+│   ├── v1.1.0-neon/               # Neon（v1.1.0 正式版底座 · 支持 3K 自定义壁纸）
+│   ├── v1.1.0-minimal/            # Minimal（v1.1.0 正式版底座）
+│   ├── v1.1.0-calm/               # Calm（v1.1.0 正式版底座）
+│   ├── v1.0.0-*/                  # 旧版 v1.0.0 历史归档
 │   ├── v0.17.0-*/                 # 旧版 v0.17.0 历史归档
-│   └── app-v2.2.0/                # 安卓平板端「Erhai 引导主题」一键切换 APK（全套 v1.0.0 + 一键同步 + Neon 自定义壁纸）
+│   └── app-v2.2.0/                # 安卓平板端「Erhai 引导主题」一键切换 APK（一键同步自动拉取最新 v1.1.0 主题）
 ├── android-app/                   # 安卓原生 APK 源码与无 Gradle 一键构建脚本
 └── .github/workflows/
     └── build-theme.yml            # 云端 GitHub Actions 一键同步上游新版本并编译
