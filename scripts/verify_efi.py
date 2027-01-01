@@ -50,8 +50,11 @@ def check_pe(efi_path: Path, staged: Path, upstream: Path):
     map_path = staged / "Build/erhaiPkg/DEBUG_CLANGPDB/AARCH64/UniXNUPkg/Application/UniXNU/UniXNU/OUTPUT/UniXNU.map"
     if map_path.is_file():
         map_text = map_path.read_text(encoding="utf-8", errors="replace")
-        for sym in ("DarwinCurrentEl", "DarwinEnter", "ErhaiEnsureTouchReady", "ErhaiMenuWatchdogKick"):
+        for sym in ("DarwinCurrentEl", "DarwinEnter", "ErhaiMenuWatchdogKick"):
             assert sym in map_text, f"Missing symbol {sym} in UniXNU.map"
+        assert ("ErhaiTouchStart" in map_text) or ("ErhaiEnsureTouchReady" in map_text), (
+            "Missing touch entry symbol (ErhaiTouchStart / ErhaiEnsureTouchReady) in UniXNU.map"
+        )
 
     print(f"[PASS 1/3] PE32+ ARM64 EFI_APPLICATION verified ({len(data)} B, Entry={entry_rva:#x}, DarwinLoader + NT36536 OK)")
 

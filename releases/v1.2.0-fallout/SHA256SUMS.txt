@@ -1,0 +1,3 @@
+38d36564d2663d1e1a2581765c391db17e0568f489e9ecfb56626485cfb00c52  UniXNU_fallout.efi
+# Upstream: yzddmr6/onepluspad-2pro-macos v1.2.0 (f54fbf6c57a8)
+# Size: 534016 bytes

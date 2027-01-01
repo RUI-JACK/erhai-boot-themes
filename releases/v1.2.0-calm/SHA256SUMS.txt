@@ -1,0 +1,3 @@
+9f672b23aceac0475ecb2ffb85ca042eb3a9a5249bbe8357f92438743df1846c  UniXNU_calm.efi
+# Upstream: yzddmr6/onepluspad-2pro-macos v1.2.0 (f54fbf6c57a8)
+# Size: 512000 bytes
